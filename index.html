@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAI — Innra eftirlit fyrir fagleg eldhús</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --paper: #EFEEE9;
+    --card: #FAF9F5;
+    --ink: #16232B;
+    --steel: #55636B;
+    --steel-light: #8B969C;
+    --verdigris: #3B7A6C;
+    --verdigris-dark: #2A5A50;
+    --verdigris-light: #E1EBE8;
+    --ember: #C15B2A;
+    --ember-light: #F5E2D5;
+    --line: #DBD7CC;
+    --mono: "IBM Plex Mono", monospace;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, .display {
+    font-family: "Space Grotesk", sans-serif;
+    letter-spacing: -0.01em;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- Nav ---------- */
+  nav {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(239,238,233,0.9);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    max-width: 1080px; margin: 0 auto; padding: 16px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 22px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ember); display: inline-block; }
+  .nav-links { display: flex; align-items: center; gap: 28px; font-size: 14.5px; }
+  .nav-links a.plain { color: var(--steel); text-decoration: none; }
+  .nav-cta {
+    background: var(--ink); color: var(--paper);
+    padding: 9px 18px; border-radius: 8px; text-decoration: none;
+    font-size: 14px; font-weight: 500;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    padding: 76px 0 60px;
+    display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--verdigris-dark);
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 18px;
+  }
+  .eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--verdigris); }
+  .hero h1 {
+    font-size: 46px; line-height: 1.08; font-weight: 700;
+    margin: 0 0 20px;
+  }
+  .hero p.lead {
+    font-size: 17px; line-height: 1.6; color: var(--steel);
+    max-width: 480px; margin: 0 0 30px;
+  }
+  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--ember); color: white;
+    border: none; padding: 14px 24px; border-radius: 9px;
+    font-size: 15px; font-weight: 600; text-decoration: none;
+    display: inline-block; cursor: pointer;
+  }
+  .btn-secondary {
+    background: transparent; color: var(--ink);
+    border: 1px solid var(--line); padding: 14px 24px; border-radius: 9px;
+    font-size: 15px; font-weight: 500; text-decoration: none;
+    display: inline-block;
+  }
+
+  /* ---------- Signature: the docket ---------- */
+  .docket-wrap { display: flex; justify-content: center; }
+  .docket {
+    width: 100%; max-width: 320px;
+    background: var(--ink); color: #E8EDEB;
+    border-radius: 4px 4px 0 0;
+    padding: 22px 22px 30px;
+    font-family: var(--mono);
+    font-size: 13px;
+    position: relative;
+    box-shadow: 0 24px 48px -12px rgba(22,35,43,0.35);
+  }
+  .docket-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 1px dashed rgba(232,237,235,0.3);
+    padding-bottom: 12px; margin-bottom: 12px;
+  }
+  .docket-head .name { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.02em; }
+  .docket-head .date { color: var(--steel-light); font-size: 11.5px; }
+  .docket-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 0;
+    opacity: 0;
+    animation: docketIn 0.5s ease forwards;
+  }
+  .docket-row .box {
+    width: 15px; height: 15px; border-radius: 3px;
+    border: 1.5px solid rgba(232,237,235,0.4);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .docket-row.checked .box { background: var(--verdigris); border-color: var(--verdigris); }
+  .docket-row .box svg { width: 10px; height: 10px; opacity: 0; }
+  .docket-row.checked .box svg { opacity: 1; }
+  .docket-row .task { flex: 1; }
+  .docket-row .val { color: var(--steel-light); font-size: 12px; }
+  .docket-row.warn .val { color: #E0A25C; }
+  .docket-row:nth-child(2) { animation-delay: 0.3s; }
+  .docket-row:nth-child(3) { animation-delay: 0.6s; }
+  .docket-row:nth-child(4) { animation-delay: 0.9s; }
+  .docket-row:nth-child(5) { animation-delay: 1.2s; }
+  .docket-row:nth-child(6) { animation-delay: 1.5s; }
+  .docket-row:nth-child(7) { animation-delay: 1.8s; }
+  @keyframes docketIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .docket-foot {
+    margin-top: 14px; padding-top: 12px;
+    border-top: 1px dashed rgba(232,237,235,0.3);
+    font-size: 11px; color: var(--steel-light);
+    display: flex; justify-content: space-between;
+  }
+  .docket-tear {
+    height: 14px;
+    background: linear-gradient(135deg, var(--paper) 50%, transparent 50%) 0 0/14px 14px repeat-x,
+                var(--ink);
+    margin-top: -1px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .docket-row { animation: none; opacity: 1; }
+  }
+
+  /* ---------- Sections ---------- */
+  section { padding: 68px 0; }
+  .section-label {
+    font-family: var(--mono);
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--verdigris-dark);
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: 30px; font-weight: 700; margin: 0 0 12px;
+  }
+  .section-sub {
+    color: var(--steel); font-size: 15.5px; max-width: 560px; line-height: 1.55;
+    margin-bottom: 44px;
+  }
+
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .feature-card {
+    background: var(--card); padding: 28px 26px;
+  }
+  .feature-icon {
+    width: 38px; height: 38px; border-radius: 9px;
+    background: var(--verdigris-light); color: var(--verdigris-dark);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+  }
+  .feature-icon svg { width: 20px; height: 20px; }
+  .feature-card h3 { font-size: 16.5px; margin: 0 0 8px; }
+  .feature-card p { font-size: 13.8px; color: var(--steel); line-height: 1.55; margin: 0; }
+
+  /* ---------- Pricing ---------- */
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .price-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 30px 26px; display: flex; flex-direction: column;
+  }
+  .price-card.featured {
+    border-color: var(--verdigris); border-width: 2px;
+    position: relative;
+  }
+  .price-badge {
+    position: absolute; top: -12px; left: 26px;
+    background: var(--verdigris); color: white;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.03em;
+    padding: 4px 10px; border-radius: 20px;
+    font-family: var(--mono);
+  }
+  .price-tier { font-size: 12.5px; font-family: var(--mono); color: var(--steel); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .price-amount { font-family: "Space Grotesk", sans-serif; font-size: 34px; font-weight: 700; margin-bottom: 2px; }
+  .price-amount span { font-size: 14px; font-weight: 500; color: var(--steel); font-family: "IBM Plex Sans", sans-serif; }
+  .price-range { font-size: 13px; color: var(--steel); margin-bottom: 22px; }
+  .price-features { list-style: none; padding: 0; margin: 0 0 24px; flex: 1; }
+  .price-features li {
+    font-size: 13.8px; padding: 8px 0; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .price-features li:last-child { border-bottom: none; }
+  .price-features li svg { width: 14px; height: 14px; color: var(--verdigris); flex-shrink: 0; }
+  .price-cta {
+    text-align: center; padding: 12px; border-radius: 8px;
+    text-decoration: none; font-size: 14.5px; font-weight: 600;
+    background: var(--ink); color: var(--paper);
+  }
+  .price-card.featured .price-cta { background: var(--ember); }
+
+  /* ---------- Contact ---------- */
+  .contact-box {
+    background: var(--ink); color: var(--paper);
+    border-radius: 18px; padding: 48px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+  }
+  .contact-box h2 { font-size: 26px; margin: 0 0 14px; }
+  .contact-box p { color: #B7C2C0; font-size: 14.5px; line-height: 1.6; margin: 0; }
+  .contact-form .field { margin-bottom: 12px; }
+  .contact-form label { display: block; font-size: 12.5px; color: #B7C2C0; margin-bottom: 5px; }
+  .contact-form input, .contact-form textarea {
+    width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px; padding: 11px 12px; color: white; font-size: 14px; font-family: inherit;
+  }
+  .contact-form textarea { min-height: 70px; resize: vertical; }
+  .contact-form button {
+    width: 100%; background: var(--ember); color: white; border: none;
+    padding: 13px; border-radius: 8px; font-size: 14.5px; font-weight: 600; cursor: pointer; margin-top: 4px;
+  }
+  #contact-success { display: none; color: var(--verdigris-light); font-size: 14px; padding: 12px 0; }
+
+  footer {
+    padding: 32px 0 40px; color: var(--steel-light); font-size: 12.5px;
+    display: flex; justify-content: space-between; border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding-top: 48px; }
+    .hero h1 { font-size: 34px; }
+    .docket-wrap { order: -1; }
+    .features-grid { grid-template-columns: 1fr; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .contact-box { grid-template-columns: 1fr; padding: 32px 24px; }
+    .nav-links a.plain { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo"><span class="dot"></span>KAI</div>
+    <div class="nav-links">
+      <a class="plain" href="#eiginleikar">Eiginleikar</a>
+      <a class="plain" href="#verd">Verð</a>
+      <a class="plain" href="#samband">Hafa samband</a>
+      <a class="nav-cta" href="https://eldhus.pall-f52.workers.dev/">Innskráning</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap hero">
+  <div>
+    <div class="eyebrow">Innra eftirlit fyrir eldhús</div>
+    <h1>Pappírsbindin eru búin. KAI heldur utan um eftirlitið.</h1>
+    <p class="lead">Þrif, hitastig, gæðahandbók og skýrslur — allt á einum stað, aðgengilegt öllu starfsfólki, og tilbúið hvenær sem heilbrigðiseftirlitið kemur í heimsókn.</p>
+    <div class="hero-ctas">
+      <a class="btn-primary" href="#samband">Fá tilboð</a>
+      <a class="btn-secondary" href="#eiginleikar">Sjá hvernig það virkar</a>
+    </div>
+  </div>
+  <div class="docket-wrap">
+    <div>
+      <div class="docket">
+        <div class="docket-head">
+          <div class="name">KAI · Eftirlit</div>
+          <div class="date" id="docket-date"></div>
+        </div>
+        <div class="docket-row checked"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></div><div class="task">Kælir — eldhús</div><div class="val">3,8°C</div></div>
+        <div class="docket-row checked"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></div><div class="task">Frystir — bakhús</div><div class="val">-19,2°C</div></div>
+        <div class="docket-row warn"><div class="box"></div><div class="task">Uppþvottavél</div><div class="val">Vantar</div></div>
+        <div class="docket-row checked"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></div><div class="task">Dagleg þrif — vinnsluborð</div><div class="val">Lokið</div></div>
+        <div class="docket-row checked"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></div><div class="task">Vörumóttaka — 14:20</div><div class="val">Í lagi</div></div>
+        <div class="docket-row checked"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></div><div class="task">Meindýraeftirlit</div><div class="val">Í lagi</div></div>
+        <div class="docket-foot"><span>Flatbakan ehf</span><span>6/7 lokið</span></div>
+      </div>
+      <div class="docket-tear"></div>
+    </div>
+  </div>
+</div>
+
+<section id="eiginleikar" class="wrap">
+  <div class="section-label">Eiginleikar</div>
+  <h2 class="section-title">Allt innra eftirlitið á einum stað</h2>
+  <p class="section-sub">KAI er byggt í kringum daglegan raunveruleika eldhússins — ekki utan um það sem regluverkið segir að þú þurfir að skrifa niður.</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+      <h3>Þrif og gátlistar</h3>
+      <p>Dagleg, vikuleg og mánaðarleg þrifaverk, kláruð af starfsfólki með einum smelli — engin pappírstafla á vegg sem gleymist.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="1.5"/><path d="M5 12h14"/></svg></div>
+      <h3>Kæli- og hitaeftirlit</h3>
+      <p>Hitastig kæla, frysta og uppþvottavéla skráð daglega, með sjálfvirkri viðvörun ef eitthvað fer út fyrir mörk.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+      <h3>Gæðahandbók</h3>
+      <p>Þjálfunarskrár, heilsufarsyfirlýsingar, meindýraeftirlit, vatnssýni og fleira — allt á rafrænu, leitanlegu formi.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M9 15h6"/><path d="M9 11h6"/></svg></div>
+      <h3>Skýrslur með einum smelli</h3>
+      <p>Mánaðarleg PDF- eða Excel-skýrsla, tilbúin fyrir heilbrigðiseftirlit eða innri endurskoðun, á sekúndum.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <h3>Öll starfsmenn, eitt kerfi</h3>
+      <p>Hver starfsmaður fær sinn eigin aðgang. Stjórnandi sér stöðuna í rauntíma og getur aðstoðað hvern sem er.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/></svg></div>
+      <h3>Gögnin þín, og bara þín</h3>
+      <p>Hvert fyrirtæki er algjörlega aðskilið á gagnagrunnsstigi — enginn annar viðskiptavinur kemst nokkurn tímann í þín gögn.</p>
+    </div>
+  </div>
+</section>
+
+<section id="verd" class="wrap">
+  <div class="section-label">Verð</div>
+  <h2 class="section-title">Áskrift sem stækkar með þér</h2>
+  <p class="section-sub">Verð miðast við fjölda starfsmanna. Ekkert uppsetningargjald, engin binding.</p>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="price-tier">Lítið eldhús</div>
+      <div class="price-amount">15.990 kr<span> /mán</span></div>
+      <div class="price-range">Allt að 10 starfsmenn</div>
+      <ul class="price-features">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Öll grunneiginleikar KAI</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Ótakmarkaðir notendur</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Mánaðarlegar skýrslur</li>
+      </ul>
+      <a class="price-cta" href="#samband">Fá tilboð</a>
+    </div>
+    <div class="price-card featured">
+      <div class="price-badge">Vinsælast</div>
+      <div class="price-tier">Miðlungs eldhús</div>
+      <div class="price-amount">22.990 kr<span> /mán</span></div>
+      <div class="price-range">11–30 starfsmenn</div>
+      <ul class="price-features">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Allt í Litlu eldhúsi</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Forgangsþjónusta</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Sérsniðin ásýnd (lógó/nafn)</li>
+      </ul>
+      <a class="price-cta" href="#samband">Fá tilboð</a>
+    </div>
+    <div class="price-card">
+      <div class="price-tier">Stórt eldhús</div>
+      <div class="price-amount">49.990 kr<span> /mán</span></div>
+      <div class="price-range">30+ starfsmenn</div>
+      <ul class="price-features">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Allt í Miðlungs eldhúsi</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Margar starfsstöðvar</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Sérsniðin uppsetning</li>
+      </ul>
+      <a class="price-cta" href="#samband">Fá tilboð</a>
+    </div>
+  </div>
+</section>
+
+<section id="samband" class="wrap">
+  <div class="contact-box">
+    <div>
+      <h2>Til í að sleppa pappírnum?</h2>
+      <p>Sendu okkur línu — við sýnum þér kerfið, svörum spurningum, og komum fyrirtækinu þínu í loftið á KAI.</p>
+    </div>
+    <form class="contact-form" id="lead-form">
+      <div class="field">
+        <label for="lead-company">Fyrirtæki</label>
+        <input type="text" id="lead-company" required>
+      </div>
+      <div class="field">
+        <label for="lead-name">Nafn</label>
+        <input type="text" id="lead-name" required>
+      </div>
+      <div class="field">
+        <label for="lead-email">Netfang</label>
+        <input type="email" id="lead-email" required>
+      </div>
+      <div class="field">
+        <label for="lead-staff">Fjöldi starfsmanna (u.þ.b.)</label>
+        <input type="text" id="lead-staff">
+      </div>
+      <div class="field">
+        <label for="lead-message">Skilaboð (valfrjálst)</label>
+        <textarea id="lead-message"></textarea>
+      </div>
+      <button type="submit" id="lead-submit">Senda fyrirspurn</button>
+      <div id="contact-success">Takk fyrir! Við höfum samband fljótlega.</div>
+    </form>
+  </div>
+</section>
+
+<footer class="wrap">
+  <div>© <span id="footer-year"></span> KAI</div>
+  <div>Innra eftirlitskerfi fyrir fagleg eldhús á Íslandi</div>
+</footer>
+
+<script>
+  document.getElementById("footer-year").textContent = new Date().getFullYear();
+  document.getElementById("docket-date").textContent = new Date().toLocaleDateString("is-IS", { day: "numeric", month: "numeric", year: "numeric" });
+
+  var SUPABASE_URL = "https://fhbnmeklbmxjbceawlpz.supabase.co";
+  var SUPABASE_ANON_KEY = "sb_publishable_gbhJCUzaMls4qrE9IXAIFg_MSJnnVId";
+
+  document.getElementById("lead-form").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    var btn = document.getElementById("lead-submit");
+    btn.disabled = true;
+    btn.textContent = "Sendi…";
+    try {
+      var res = await fetch(SUPABASE_URL + "/rest/v1/leads", {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          company_name: document.getElementById("lead-company").value,
+          contact_name: document.getElementById("lead-name").value,
+          email: document.getElementById("lead-email").value,
+          staff_count: document.getElementById("lead-staff").value,
+          message: document.getElementById("lead-message").value
+        })
+      });
+      if (!res.ok) throw new Error("Villa");
+      document.getElementById("lead-form").reset();
+      document.getElementById("contact-success").style.display = "block";
+      btn.textContent = "Senda fyrirspurn";
+    } catch (err) {
+      btn.textContent = "Villa — reyndu aftur";
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
