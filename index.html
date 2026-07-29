@@ -1,442 +1,479 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="is">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KAI — Heilbrigðiseftirlitið má koma hvenær sem er</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  * { box-sizing: border-box; }
-  :root {
-    --paper: #EFEEE9;
-    --card: #FAF9F5;
-    --ink: #16232B;
-    --ink-soft: #2A3A42;
-    --steel: #55636B;
-    --steel-light: #8B969C;
-    --verdigris: #3B7A6C;
-    --verdigris-dark: #2A5A50;
-    --verdigris-light: #E1EBE8;
-    --ember: #C15B2A;
-    --ember-dark: #A34A20;
-    --line: #DBD7CC;
-    --mono: "IBM Plex Mono", monospace;
-  }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: "IBM Plex Sans", sans-serif;
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-  }
-  h1, h2, h3, .display { font-family: "Space Grotesk", sans-serif; letter-spacing: -0.01em; }
-  a { color: inherit; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; position: relative; }
-
-  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s ease; }
-  .reveal.in { opacity: 1; transform: translateY(0); }
-  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
-
-  /* ---------- Nav ---------- */
-  nav {
-    position: sticky; top: 0; z-index: 40;
-    background: rgba(239,238,233,0.86);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--line);
-  }
-  .nav-inner { max-width: 1100px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
-  .logo { font-family: "Space Grotesk", sans-serif; font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-  .logo .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ember); display: inline-block; }
-  .nav-links { display: flex; align-items: center; gap: 28px; font-size: 14.5px; }
-  .nav-links a.plain { color: var(--steel); text-decoration: none; }
-  .nav-cta { background: var(--ink); color: var(--paper); padding: 9px 18px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500; }
-
-  /* ---------- Hero ---------- */
-  .hero-bg {
-    position: absolute; inset: -40px -24px auto -24px; height: 640px;
-    background:
-      radial-gradient(480px 380px at 78% 18%, rgba(59,122,108,0.16), transparent 70%),
-      radial-gradient(360px 300px at 15% 60%, rgba(193,91,42,0.08), transparent 70%);
-    pointer-events: none; z-index: 0;
-  }
-  .hero { padding: 88px 0 54px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; position: relative; z-index: 1; }
-  .eyebrow {
-    font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase;
-    color: var(--verdigris-dark); display: inline-flex; align-items: center; gap: 8px;
-    margin-bottom: 20px; background: var(--verdigris-light); padding: 6px 12px 6px 8px; border-radius: 20px;
-  }
-  .eyebrow .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--verdigris); position: relative; }
-  .eyebrow .pulse::after {
-    content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid var(--verdigris);
-    animation: pulse 2s ease-out infinite;
-  }
-  @keyframes pulse { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(1.8); opacity: 0; } }
-  .hero h1 { font-size: 50px; line-height: 1.06; font-weight: 700; margin: 0 0 22px; }
-  .hero h1 em { font-style: normal; color: var(--verdigris-dark); }
-  .hero p.lead { font-size: 17.5px; line-height: 1.6; color: var(--steel); max-width: 490px; margin: 0 0 30px; }
-  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
-  .btn-primary {
-    background: var(--ember); color: white; border: none; padding: 15px 26px; border-radius: 10px;
-    font-size: 15.5px; font-weight: 600; text-decoration: none; display: inline-block; cursor: pointer;
-    box-shadow: 0 10px 24px -8px rgba(193,91,42,0.5); transition: transform 0.15s ease;
-  }
-  .btn-primary:hover { transform: translateY(-1px); }
-  .btn-secondary {
-    background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 15px 26px; border-radius: 10px;
-    font-size: 15.5px; font-weight: 500; text-decoration: none; display: inline-block;
-  }
-  .trust-row { display: flex; gap: 22px; flex-wrap: wrap; font-size: 12.8px; color: var(--steel); }
-  .trust-row span { display: flex; align-items: center; gap: 7px; }
-  .trust-row svg { width: 15px; height: 15px; color: var(--verdigris); flex-shrink: 0; }
-
-  /* ---------- Signature: the docket ---------- */
-  .docket-wrap { display: flex; justify-content: center; position: relative; z-index: 1; }
-  .docket {
-    width: 100%; max-width: 320px; background: var(--ink); color: #E8EDEB; border-radius: 6px 6px 0 0;
-    padding: 22px 22px 30px; font-family: var(--mono); font-size: 13px; position: relative;
-    box-shadow: 0 30px 60px -14px rgba(22,35,43,0.45), 0 0 0 1px rgba(255,255,255,0.04);
-    transform: rotate(1.2deg);
-  }
-  .docket-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dashed rgba(232,237,235,0.3); padding-bottom: 12px; margin-bottom: 12px; }
-  .docket-head .name { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.02em; }
-  .docket-head .date { color: var(--steel-light); font-size: 11.5px; }
-  .docket-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; opacity: 0; animation: docketIn 0.5s ease forwards; }
-  .docket-row .box { width: 15px; height: 15px; border-radius: 3px; border: 1.5px solid rgba(232,237,235,0.4); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-  .docket-row.checked .box { background: var(--verdigris); border-color: var(--verdigris); }
-  .docket-row .box svg { width: 10px; height: 10px; opacity: 0; }
-  .docket-row.checked .box svg { opacity: 1; }
-  .docket-row .task { flex: 1; }
-  .docket-row .val { color: var(--steel-light); font-size: 12px; }
-  .docket-row.warn .val { color: #E0A25C; }
-  .docket-row:nth-child(2) { animation-delay: 0.3s; } .docket-row:nth-child(3) { animation-delay: 0.6s; }
-  .docket-row:nth-child(4) { animation-delay: 0.9s; } .docket-row:nth-child(5) { animation-delay: 1.2s; }
-  .docket-row:nth-child(6) { animation-delay: 1.5s; } .docket-row:nth-child(7) { animation-delay: 1.8s; }
-  @keyframes docketIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-  .docket-foot { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(232,237,235,0.3); font-size: 11px; color: var(--steel-light); display: flex; justify-content: space-between; }
-  .docket-tear { height: 14px; background: linear-gradient(135deg, var(--paper) 50%, transparent 50%) 0 0/14px 14px repeat-x, var(--ink); margin-top: -1px; transform: rotate(1.2deg); }
-  @media (prefers-reduced-motion: reduce) { .docket-row { animation: none; opacity: 1; } }
-
-  /* ---------- Sections ---------- */
-  section { padding: 78px 0; position: relative; }
-  .section-label { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--verdigris-dark); margin-bottom: 10px; }
-  .section-title { font-size: 32px; font-weight: 700; margin: 0 0 14px; max-width: 620px; }
-  .section-sub { color: var(--steel); font-size: 15.5px; max-width: 560px; line-height: 1.6; margin-bottom: 48px; }
-
-  /* ---------- How it works ---------- */
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
-  .step { position: relative; padding-top: 8px; }
-  .step-num {
-    font-family: "Space Grotesk", sans-serif; font-size: 13px; font-weight: 700; color: var(--verdigris);
-    border: 1.5px solid var(--verdigris); width: 30px; height: 30px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center; margin-bottom: 16px;
-  }
-  .step h3 { font-size: 17px; margin: 0 0 8px; }
-  .step p { font-size: 14px; color: var(--steel); line-height: 1.6; margin: 0; }
-
-  /* ---------- Features ---------- */
-  .features-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
-  .feature-lead {
-    background: var(--ink); color: var(--paper); border-radius: 16px; padding: 34px;
-    display: flex; flex-direction: column; justify-content: space-between; grid-row: span 2;
-  }
-  .feature-lead h3 { font-size: 21px; margin: 0 0 12px; }
-  .feature-lead p { font-size: 14.5px; color: #B7C2C0; line-height: 1.65; margin: 0 0 24px; }
-  .feature-lead .mini-stat { font-family: var(--mono); border-top: 1px solid rgba(255,255,255,0.15); padding-top: 18px; }
-  .feature-lead .mini-stat .big { font-size: 30px; font-weight: 600; color: var(--verdigris-light); }
-  .feature-lead .mini-stat .lbl { font-size: 12px; color: var(--steel-light); margin-top: 4px; }
-  .feature-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
-  .feature-icon { width: 36px; height: 36px; border-radius: 9px; background: var(--verdigris-light); color: var(--verdigris-dark); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
-  .feature-icon svg { width: 19px; height: 19px; }
-  .feature-card h3 { font-size: 15.5px; margin: 0 0 7px; }
-  .feature-card p { font-size: 13.3px; color: var(--steel); line-height: 1.55; margin: 0; }
-
-  /* ---------- Founder ---------- */
-  .founder-box {
-    background: var(--verdigris-light); border-radius: 18px; padding: 44px;
-    display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: flex-start;
-  }
-  .founder-mark { font-family: "Space Grotesk", sans-serif; font-size: 60px; font-weight: 700; color: var(--verdigris); line-height: 1; }
-  .founder-box p { font-size: 17px; line-height: 1.65; color: var(--ink-soft); margin: 0 0 16px; }
-  .founder-sig { font-family: var(--mono); font-size: 13px; color: var(--verdigris-dark); }
-
-  /* ---------- Pricing ---------- */
-  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .price-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 32px 28px; display: flex; flex-direction: column; }
-  .price-card.featured { border-color: var(--verdigris); border-width: 2px; position: relative; box-shadow: 0 20px 40px -18px rgba(59,122,108,0.35); }
-  .price-badge { position: absolute; top: -13px; left: 28px; background: var(--verdigris); color: white; font-size: 11px; font-weight: 600; letter-spacing: 0.03em; padding: 4px 11px; border-radius: 20px; font-family: var(--mono); }
-  .price-tier { font-size: 12.5px; font-family: var(--mono); color: var(--steel); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
-  .price-amount { font-family: "Space Grotesk", sans-serif; font-size: 36px; font-weight: 700; margin-bottom: 2px; }
-  .price-amount span { font-size: 14px; font-weight: 500; color: var(--steel); font-family: "IBM Plex Sans", sans-serif; }
-  .price-range { font-size: 13px; color: var(--steel); margin-bottom: 24px; }
-  .price-features { list-style: none; padding: 0; margin: 0 0 26px; flex: 1; }
-  .price-features li { font-size: 13.8px; padding: 9px 0; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 9px; }
-  .price-features li:last-child { border-bottom: none; }
-  .price-features li svg { width: 14px; height: 14px; color: var(--verdigris); flex-shrink: 0; }
-  .price-cta { text-align: center; padding: 13px; border-radius: 9px; text-decoration: none; font-size: 14.5px; font-weight: 600; background: var(--ink); color: var(--paper); }
-  .price-card.featured .price-cta { background: var(--ember); }
-  .price-note { text-align: center; font-size: 13px; color: var(--steel); margin-top: 28px; }
-
-  /* ---------- Contact ---------- */
-  .contact-box { background: var(--ink); color: var(--paper); border-radius: 20px; padding: 50px; display: grid; grid-template-columns: 1fr 1fr; gap: 42px; }
-  .contact-box h2 { font-size: 28px; margin: 0 0 14px; }
-  .contact-box p { color: #B7C2C0; font-size: 14.8px; line-height: 1.65; margin: 0; }
-  .contact-form .field { margin-bottom: 12px; }
-  .contact-form label { display: block; font-size: 12.5px; color: #B7C2C0; margin-bottom: 5px; }
-  .contact-form input, .contact-form textarea { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 11px 12px; color: white; font-size: 14px; font-family: inherit; }
-  .contact-form textarea { min-height: 70px; resize: vertical; }
-  .contact-form button { width: 100%; background: var(--ember); color: white; border: none; padding: 14px; border-radius: 9px; font-size: 14.8px; font-weight: 600; cursor: pointer; margin-top: 4px; }
-  #contact-success { display: none; color: var(--verdigris-light); font-size: 14px; padding: 12px 0; }
-
-  footer { padding: 34px 0 44px; color: var(--steel-light); font-size: 12.5px; display: flex; justify-content: space-between; border-top: 1px solid var(--line); }
-
-  @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; padding-top: 52px; }
-    .hero h1 { font-size: 36px; }
-    .docket-wrap { order: -1; margin-bottom: 12px; }
-    .docket { transform: none; }
-    .docket-tear { transform: none; }
-    .steps { grid-template-columns: 1fr; }
-    .features-grid { grid-template-columns: 1fr; }
-    .feature-lead { grid-row: auto; }
-    .founder-box { grid-template-columns: 1fr; }
-    .pricing-grid { grid-template-columns: 1fr; }
-    .contact-box { grid-template-columns: 1fr; padding: 32px 24px; }
-    .nav-links a.plain { display: none; }
-  }
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAIcomply — Innra eftirlit &amp; HACCP fyrir íslensk matvælafyrirtæki</title>
+<meta name="description" content="Innra eftirlit og HACCP fyrir islensk matvaelafyrirtaeki. Thrif, hitastig, vorumottaka og skyrslur a simanum - med gervigreindar-reikningsskonnun. Byggt i alvoru eldhusi.">
+<meta name="theme-color" content="#0E5E49">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KAIcomply — Innra eftirlit fyrir eldhús">
+<meta property="og:description" content="Innra eftirlit og HACCP fyrir islensk matvaelafyrirtaeki. Thrif, hitastig, vorumottaka og skyrslur a simanum - med gervigreindar-reikningsskonnun. Byggt i alvoru eldhusi.">
+<meta property="og:url" content="https://kaicomply.com">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230E5E49'/><path d='M9 16l5 5 9-10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 </head>
 <body>
+<style>
+  @font-face { font-family:"Schibsted Grotesk"; font-weight:500; font-style:normal; font-display:swap; src:url(data:font/woff2;base64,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) format("woff2"); }
+  @font-face { font-family:"Schibsted Grotesk"; font-weight:700; font-style:normal; font-display:swap; src:url(data:font/woff2;base64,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) format("woff2"); }
+
+  :root {
+    --ground:#E9EEEB; --ground-2:#E1E8E4; --surface:#FFFFFF; --surface-sunk:#F3F6F4;
+    --ink:#0E1D18; --ink-soft:#495a53; --ink-faint:#7d8a83; --line:#D6DED9; --line-strong:#C2CCC6;
+    --forest:#0E5E49; --forest-deep:#0A4536; --forest-bright:#157a5e; --forest-tint:#DDEAE4;
+    --ok:#2f8f56; --ok-tint:#DCEEE1; --warn:#b0791c; --warn-tint:#F5E9D3; --bad:#b03a3a; --bad-tint:#F5DEDE;
+    --data:#143b30;
+    --shadow:0 1px 2px rgba(14,29,24,.04),0 8px 24px -14px rgba(14,29,24,.28);
+    --shadow-lift:0 2px 4px rgba(14,29,24,.06),0 20px 44px -20px rgba(14,29,24,.42);
+    --radius:16px; --radius-sm:11px;
+    --fd:"Schibsted Grotesk",system-ui,sans-serif;
+    --fb:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --fm:ui-monospace,"SF Mono","Cascadia Mono",Menlo,monospace;
+  }
+  @media (prefers-color-scheme: dark){ :root{
+    --ground:#0A1310;--ground-2:#0d1814;--surface:#11201A;--surface-sunk:#0d1814;
+    --ink:#E7EEEA;--ink-soft:#9fb1a9;--ink-faint:#6f827a;--line:#21332B;--line-strong:#2c4137;
+    --forest:#33b48c;--forest-deep:#7fd9bb;--forest-bright:#43c99d;--forest-tint:#123028;
+    --ok:#4fb772;--ok-tint:#142e21;--warn:#d69a3e;--warn-tint:#33260f;--bad:#e07070;--bad-tint:#37201f;--data:#bfe6d7;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -16px rgba(0,0,0,.7);
+    --shadow-lift:0 2px 6px rgba(0,0,0,.4),0 24px 48px -20px rgba(0,0,0,.8);
+  }}
+  :root[data-theme="light"]{ --ground:#E9EEEB;--ground-2:#E1E8E4;--surface:#FFFFFF;--surface-sunk:#F3F6F4;--ink:#0E1D18;--ink-soft:#495a53;--ink-faint:#7d8a83;--line:#D6DED9;--line-strong:#C2CCC6;--forest:#0E5E49;--forest-deep:#0A4536;--forest-bright:#157a5e;--forest-tint:#DDEAE4;--ok:#2f8f56;--ok-tint:#DCEEE1;--warn:#b0791c;--warn-tint:#F5E9D3;--bad:#b03a3a;--bad-tint:#F5DEDE;--data:#143b30;--shadow:0 1px 2px rgba(14,29,24,.04),0 8px 24px -14px rgba(14,29,24,.28);--shadow-lift:0 2px 4px rgba(14,29,24,.06),0 20px 44px -20px rgba(14,29,24,.42); }
+  :root[data-theme="dark"]{ --ground:#0A1310;--ground-2:#0d1814;--surface:#11201A;--surface-sunk:#0d1814;--ink:#E7EEEA;--ink-soft:#9fb1a9;--ink-faint:#6f827a;--line:#21332B;--line-strong:#2c4137;--forest:#33b48c;--forest-deep:#7fd9bb;--forest-bright:#43c99d;--forest-tint:#123028;--ok:#4fb772;--ok-tint:#142e21;--warn:#d69a3e;--warn-tint:#33260f;--bad:#e07070;--bad-tint:#37201f;--data:#bfe6d7;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -16px rgba(0,0,0,.7);--shadow-lift:0 2px 6px rgba(0,0,0,.4),0 24px 48px -20px rgba(0,0,0,.8); }
+
+  *{box-sizing:border-box}
+  body{ margin:0; background:radial-gradient(130% 55% at 100% -5%,var(--ground-2),transparent 55%),var(--ground); color:var(--ink); font-family:var(--fb); line-height:1.55; -webkit-font-smoothing:antialiased; }
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--forest)}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--ground) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1120px;margin:0 auto;padding:13px 22px;display:flex;align-items:center;gap:14px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand .mk{width:32px;height:32px;border-radius:9px;background:var(--forest);color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--forest) 60%,transparent)}
+  .brand .wm{font-family:var(--fd);font-weight:700;font-size:19px;letter-spacing:-.02em}
+  .brand .wm b{color:var(--forest)}
+  .nav-links{margin-left:auto;display:flex;align-items:center;gap:22px}
+  .nav-links a{font-size:14px;font-weight:600;color:var(--ink-soft);text-decoration:none}
+  .nav-links a:hover{color:var(--forest)}
+  @media(max-width:760px){.nav-links a.hide-sm{display:none}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-family:var(--fb);font-weight:700;font-size:15px;border:none;cursor:pointer;border-radius:12px;padding:0 20px;height:46px;text-decoration:none;transition:transform .06s,background .15s,box-shadow .15s}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--forest);color:#fff;box-shadow:0 10px 22px -12px color-mix(in srgb,var(--forest) 80%,transparent)}
+  .btn-primary:hover{background:var(--forest-bright)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line-strong)}
+  .btn-ghost:hover{border-color:var(--forest);color:var(--forest)}
+  .btn-sm{height:40px;font-size:14px;padding:0 16px}
+  .tt{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-soft);width:38px;height:38px;border-radius:999px;cursor:pointer;display:grid;place-items:center}
+  .tt:hover{color:var(--forest);border-color:var(--forest)}
+
+  /* hero */
+  .hero{padding:64px 0 20px}
+  .hero-grid{display:grid;gap:34px;align-items:center}
+  @media(min-width:940px){.hero-grid{grid-template-columns:1.04fr .96fr}}
+  .hero h1{font-family:var(--fd);font-weight:700;font-size:clamp(34px,6.4vw,58px);line-height:1.03;letter-spacing:-.03em;margin:16px 0 0;text-wrap:balance}
+  .hero p.sub{font-size:clamp(16px,2.4vw,19px);color:var(--ink-soft);margin:18px 0 0;max-width:33ch;text-wrap:pretty}
+  .hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .hero .assure{margin-top:18px;font-size:13px;color:var(--ink-faint);display:flex;align-items:center;gap:8px}
+  .hero .assure svg{color:var(--ok)}
+
+  /* app preview panel (reused visual language) */
+  .preview{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-lift);overflow:hidden}
+  .pv-top{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .pv-badge{width:28px;height:28px;border-radius:8px;background:var(--forest-tint);color:var(--forest);display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:13px}
+  .pv-name{font-family:var(--fd);font-weight:700;font-size:14px}
+  .pv-when{margin-left:auto;font-size:12px;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+  .pv-body{padding:16px}
+  .heropanel{position:relative;overflow:hidden;color:#fff;border-radius:16px;padding:18px;background:linear-gradient(155% 130% at 100% 0%,var(--forest-deep),var(--forest) 58%,color-mix(in srgb,var(--forest) 80%,#000));display:flex;flex-direction:column;gap:12px}
+  .heropanel .grain{position:absolute;inset:0;opacity:.12;background-image:radial-gradient(rgba(255,255,255,.6) .5px,transparent .6px);background-size:8px 8px}
+  .hp-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between}
+  .hp-eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;opacity:.82}
+  .hp-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);color:#fff;height:23px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:700}
+  .hp-chip .dot{width:6px;height:6px;border-radius:50%;background:#8ff0c8;animation:lp 2.4s infinite}
+  @keyframes lp{0%{box-shadow:0 0 0 0 rgba(143,240,200,.55)}70%,100%{box-shadow:0 0 0 7px transparent}}
+  .hp-num{position:relative;z-index:1;font-family:var(--fm);font-weight:700;font-size:40px;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+  .spark{width:100%;height:60px;display:block;position:relative;z-index:1;overflow:visible}
+  .spark .l{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:700;stroke-dashoffset:700;animation:draw 1.5s .3s cubic-bezier(.4,0,.2,1) forwards}
+  .spark .a{fill:rgba(255,255,255,.14);opacity:0;animation:fi .8s 1.15s forwards}
+  .spark .bd{stroke:rgba(255,255,255,.28);stroke-width:1;stroke-dasharray:2 5}
+  .spark .en{fill:#fff}
+  .spark .pl{fill:#fff;transform-box:fill-box;transform-origin:center;animation:dp 2.4s 1.5s ease-out infinite}
+  @keyframes draw{to{stroke-dashoffset:0}} @keyframes fi{to{opacity:1}} @keyframes dp{0%{transform:scale(1);opacity:.6}70%,100%{transform:scale(3.6);opacity:0}}
+  .pv-row{display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--surface-sunk);border-radius:10px;margin-top:8px;position:relative}
+  .pv-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px;background:var(--ok)}
+  .pv-row.w::before{background:var(--warn)}
+  .pv-row .t{font-size:13px;font-weight:600}
+  .pv-row .v{margin-left:auto;font-family:var(--fm);font-weight:700;font-size:13px;color:var(--data);font-variant-numeric:tabular-nums}
+  .pv-row.w .v{color:var(--warn)}
+
+  /* logos / trust */
+  .trust{margin-top:40px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:var(--ink-faint);font-size:13.5px;text-align:center}
+  .trust b{color:var(--ink-soft)}
+
+  /* section */
+  section.blk{padding:66px 0}
+  .sec-head{max-width:640px}
+  .sec-head h2{font-family:var(--fd);font-weight:700;font-size:clamp(26px,4.6vw,38px);line-height:1.08;letter-spacing:-.025em;margin:12px 0 0;text-wrap:balance}
+  .sec-head p{color:var(--ink-soft);font-size:17px;margin:14px 0 0}
+
+  /* features grid */
+  .feat{display:grid;gap:16px;margin-top:34px}
+  @media(min-width:680px){.feat{grid-template-columns:1fr 1fr}}
+  @media(min-width:980px){.feat{grid-template-columns:1fr 1fr 1fr}}
+  .fcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s}
+  .fcard:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+  .fic{width:44px;height:44px;border-radius:12px;background:var(--forest-tint);color:var(--forest);display:grid;place-items:center;margin-bottom:14px}
+  .fcard h3{font-family:var(--fd);font-weight:700;font-size:18px;margin:0 0 6px;letter-spacing:-.01em}
+  .fcard p{margin:0;font-size:14.5px;color:var(--ink-soft)}
+
+  /* AI feature band */
+  .aiband{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;display:grid;gap:0}
+  @media(min-width:900px){.aiband{grid-template-columns:1fr 1fr}}
+  .aiband .txt{padding:38px 34px}
+  .aiband .txt h2{font-family:var(--fd);font-weight:700;font-size:clamp(24px,4vw,32px);letter-spacing:-.02em;margin:12px 0 0}
+  .aiband .txt p{color:var(--ink-soft);font-size:16px;margin:14px 0 0}
+  .ai-steps{margin:22px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+  .ai-steps li{display:flex;gap:12px;align-items:flex-start;font-size:14.5px}
+  .ai-steps .num{width:26px;height:26px;flex-shrink:0;border-radius:8px;background:var(--forest);color:#fff;display:grid;place-items:center;font-family:var(--fm);font-weight:700;font-size:12px}
+  .aiband .vis{background:linear-gradient(160% 130% at 0 0,var(--forest-deep),var(--forest));padding:34px;display:flex;flex-direction:column;justify-content:center;gap:12px;position:relative;overflow:hidden}
+  .aiband .vis .grain{position:absolute;inset:0;opacity:.12;background-image:radial-gradient(rgba(255,255,255,.6) .5px,transparent .6px);background-size:8px 8px}
+  .scanrow{position:relative;z-index:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 14px;color:#fff;display:flex;align-items:center;gap:10px}
+  .scanrow .k{font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.08em}
+  .scanrow .val{margin-left:auto;font-family:var(--fm);font-weight:700}
+
+  /* steps */
+  .steps{display:grid;gap:16px;margin-top:34px;counter-reset:s}
+  @media(min-width:760px){.steps{grid-template-columns:repeat(3,1fr)}}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;position:relative}
+  .step .sn{font-family:var(--fm);font-size:12px;color:var(--forest);font-weight:700}
+  .step h3{font-family:var(--fd);font-weight:700;font-size:18px;margin:8px 0 6px}
+  .step p{margin:0;font-size:14.5px;color:var(--ink-soft)}
+
+  /* pricing */
+  .price{display:grid;gap:18px;margin-top:36px;align-items:stretch}
+  @media(min-width:840px){.price{grid-template-columns:repeat(3,1fr)}}
+  .tier{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+  .tier.pop{border:1.5px solid var(--forest);box-shadow:var(--shadow-lift);position:relative}
+  .tier.pop .tag{position:absolute;top:-11px;left:24px;background:var(--forest);color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 11px;border-radius:999px}
+  .tier .tn{font-family:var(--fd);font-weight:700;font-size:17px}
+  .tier .amt{font-family:var(--fd);font-weight:700;font-size:38px;letter-spacing:-.02em;margin:12px 0 2px;font-variant-numeric:tabular-nums}
+  .tier .amt span{font-family:var(--fb);font-size:15px;font-weight:600;color:var(--ink-faint)}
+  .tier .who{font-size:13.5px;color:var(--ink-faint);margin-bottom:16px}
+  .tier ul{list-style:none;margin:0 0 20px;padding:0;display:flex;flex-direction:column;gap:10px;flex:1}
+  .tier li{display:flex;gap:9px;font-size:14px;color:var(--ink-soft)}
+  .tier li svg{color:var(--ok);flex-shrink:0;margin-top:2px}
+  .price-note{text-align:center;color:var(--ink-faint);font-size:13px;margin-top:18px}
+
+  /* founder */
+  .founder{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:38px 34px;display:grid;gap:22px;align-items:center}
+  @media(min-width:820px){.founder{grid-template-columns:auto 1fr}}
+  .founder .badge{width:120px;height:120px;border-radius:20px;background:linear-gradient(160% 130% at 0 0,var(--forest-deep),var(--forest));color:#fff;display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:15px;text-align:center;line-height:1.2}
+  .founder q,.founder .q{display:block;font-family:var(--fd);font-weight:700;font-size:clamp(19px,3vw,25px);line-height:1.3;letter-spacing:-.01em;text-wrap:balance}
+  .founder .by{margin-top:14px;font-size:14px;color:var(--ink-faint)}
+
+  /* form */
+  .contact{background:linear-gradient(160% 130% at 100% 0,var(--forest-deep),var(--forest));border-radius:24px;padding:40px 34px;color:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow-lift)}
+  .contact .grain{position:absolute;inset:0;opacity:.1;background-image:radial-gradient(rgba(255,255,255,.6) .5px,transparent .6px);background-size:8px 8px}
+  .contact-grid{position:relative;z-index:1;display:grid;gap:30px}
+  @media(min-width:860px){.contact-grid{grid-template-columns:.9fr 1.1fr}}
+  .contact h2{font-family:var(--fd);font-weight:700;font-size:clamp(26px,4.4vw,36px);letter-spacing:-.02em;margin:10px 0 0;color:#fff;text-wrap:balance}
+  .contact .cp{color:rgba(255,255,255,.85);font-size:16px;margin:14px 0 0}
+  .contact .eyebrow{color:#8ff0c8}
+  .contact ul{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-direction:column;gap:11px}
+  .contact ul li{display:flex;gap:10px;align-items:center;font-size:14.5px;color:rgba(255,255,255,.9)}
+  .contact ul li svg{color:#8ff0c8;flex-shrink:0}
+  .formcard{background:var(--surface);border-radius:18px;padding:24px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+  .frow{display:grid;gap:13px}
+  @media(min-width:520px){.frow.two{grid-template-columns:1fr 1fr}}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+  .field label{font-size:12.5px;font-weight:600;color:var(--ink-soft)}
+  .ctrl{width:100%;height:46px;border:1.5px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:11px;padding:0 13px;font:inherit;font-size:15px;transition:border-color .15s,box-shadow .15s}
+  textarea.ctrl{height:auto;min-height:78px;padding:11px 13px;resize:vertical}
+  .ctrl:focus{outline:none;border-color:var(--forest);box-shadow:0 0 0 4px color-mix(in srgb,var(--forest) 18%,transparent)}
+  .selwrap{position:relative}
+  .selwrap select{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:pointer}
+  .selwrap .cv{position:absolute;right:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ink-faint)}
+  .formcard .btn{width:100%;margin-top:4px}
+  .fmsg{margin-top:12px;font-size:13.5px;text-align:center;min-height:18px}
+  .fmsg.ok{color:var(--ok)} .fmsg.err{color:var(--bad)}
+  .formdone{display:none;text-align:center;padding:24px 8px}
+  .formdone .ic{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:var(--ok-tint);color:var(--ok);display:grid;place-items:center}
+  .formdone h3{font-family:var(--fd);font-weight:700;font-size:20px;margin:0}
+  .formdone p{color:var(--ink-soft);font-size:14.5px;margin:6px 0 0}
+
+  footer{padding:40px 0 60px;color:var(--ink-faint);font-size:13.5px}
+  .foot-in{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:26px}
+  .foot-in .brand .wm{font-size:16px}
+
+  .reveal{opacity:0;transform:translateY(18px)}
+  .reveal.in{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
 
 <nav>
-  <div class="nav-inner">
-    <div class="logo"><span class="dot"></span>KAI</div>
+  <div class="nav-in">
+    <a class="brand" href="#top" style="text-decoration:none">
+      <span class="mk"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+      <span class="wm">kai<b>comply</b></span>
+    </a>
     <div class="nav-links">
-      <a class="plain" href="#virkni">Hvernig það virkar</a>
-      <a class="plain" href="#eiginleikar">Eiginleikar</a>
-      <a class="plain" href="#verd">Verð</a>
-      <a class="nav-cta" href="https://eldhus.pall-f52.workers.dev/">Innskráning</a>
+      <a href="#eiginleikar" class="hide-sm">Eiginleikar</a>
+      <a href="#verd" class="hide-sm">Verð</a>
+      <a href="#saga" class="hide-sm">Sagan</a>
+      <button class="tt" id="tt" type="button" aria-label="Skipta um þema"><svg id="tti" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <a href="#hafa-samband" class="btn btn-primary btn-sm">Fá kynningu</a>
     </div>
   </div>
 </nav>
 
-<div class="wrap hero">
-  <div class="hero-bg"></div>
-  <div>
-    <div class="eyebrow"><span class="pulse"></span>Byggt fyrir íslensk eldhús</div>
-    <h1>Heilbrigðiseftirlitið má <em>koma hvenær sem er.</em></h1>
-    <p class="lead">KAI heldur utan um þrif, hitastig og gæðaskjöl eldhússins þíns — sjálfkrafa, alla daga. Enginn pappírsbunki að leita í, engin óvissa um hvort allt sé í lagi.</p>
-    <div class="hero-ctas">
-      <a class="btn-primary" href="#samband">Fá tilboð fyrir mitt eldhús</a>
-      <a class="btn-secondary" href="#virkni">Sjá hvernig það virkar</a>
-    </div>
-    <div class="trust-row">
-      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Uppsett á innan við degi</span>
-      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Gögnin þín, aðskilin og örugg</span>
-      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Engin binding</span>
-    </div>
-  </div>
-  <div class="docket-wrap">
-    <div>
-      <div class="docket">
-        <div class="docket-head">
-          <div class="name">KAI · Eftirlit</div>
-          <div class="date" id="docket-date"></div>
+<a id="top"></a>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Innra eftirlit &amp; HACCP</span>
+        <h1>Matvælaeftirlit sem klárast á vaktinni.</h1>
+        <p class="sub">KAIcomply heldur utan um þrif, hitastig, vörumóttöku og alla HACCP-skráningu — á símanum, með sjálfvirkum skýrslum og gervigreind sem les reikningana fyrir þig.</p>
+        <div class="cta">
+          <a href="#hafa-samband" class="btn btn-primary">Fá kynningu</a>
+          <a href="#eiginleikar" class="btn btn-ghost">Sjá eiginleika</a>
         </div>
-        <div class="docket-row checked"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></div><div class="task">Kælir — eldhús</div><div class="val">3,8°C</div></div>
-        <div class="docket-row checked"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></div><div class="task">Frystir — bakhús</div><div class="val">-19,2°C</div></div>
-        <div class="docket-row warn"><div class="box"></div><div class="task">Uppþvottavél</div><div class="val">Vantar</div></div>
-        <div class="docket-row checked"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></div><div class="task">Dagleg þrif — vinnsluborð</div><div class="val">Lokið</div></div>
-        <div class="docket-row checked"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></div><div class="task">Vörumóttaka — 14:20</div><div class="val">Í lagi</div></div>
-        <div class="docket-row checked"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg></div><div class="task">Meindýraeftirlit</div><div class="val">Í lagi</div></div>
-        <div class="docket-foot"><span>Flatbakan ehf</span><span>6/7 lokið</span></div>
+        <div class="assure"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Byggt í alvöru eldhúsi — ekki á skrifborði</div>
       </div>
-      <div class="docket-tear"></div>
+
+      <div class="preview reveal">
+        <div class="pv-top"><span class="pv-badge">B</span><span class="pv-name">Í dag · Braggapizza</span><span class="pv-when">þri. 29.7. · 14:20</span></div>
+        <div class="pv-body">
+          <div class="heropanel">
+            <div class="grain"></div>
+            <div class="hp-top"><span class="hp-eyebrow">Kæliborð · vika</span><span class="hp-chip"><span class="dot"></span>Innan marka</span></div>
+            <svg class="spark" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
+              <line class="bd" x1="0" y1="12" x2="300" y2="12"/><line class="bd" x1="0" y1="50" x2="300" y2="50"/>
+              <polygon class="a" points="10,60 10,34 46,28 82,36 118,30 154,38 190,29 226,35 262,31 292,27 292,60"/>
+              <polyline class="l" points="10,34 46,28 82,36 118,30 154,38 190,29 226,35 262,31 292,27"/>
+              <circle class="pl" cx="292" cy="27" r="4"/><circle class="en" cx="292" cy="27" r="3.3"/>
+            </svg>
+            <div class="hp-num">3,4<span style="font-size:.5em;opacity:.7">°C</span></div>
+          </div>
+          <div class="pv-row"><span class="t">Dagleg þrif</span><span class="v">5/6</span></div>
+          <div class="pv-row w"><span class="t">Kælir bar</span><span class="v">6,1°C</span></div>
+          <div class="pv-row"><span class="t">Vörumóttaka · Innnes</span><span class="v">lot L240729</span></div>
+        </div>
+      </div>
     </div>
-  </div>
+  </header>
+
+  <div class="trust reveal">Þróað fyrir og notað daglega hjá <b>Flatbökunni / Braggapizza</b> — nú í boði fyrir öll íslensk matvælafyrirtæki.</div>
+
+  <!-- FEATURES -->
+  <section class="blk" id="eiginleikar">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Allt á einum stað</span>
+      <h2>Ein app fyrir alla innra-eftirlits skráningu.</h2>
+      <p>Frá daglegum þrifum til rekjanleika og skýrslna fyrir heilbrigðiseftirlitið — starfsfólkið nennir að nota það af því það tekur sekúndur.</p>
+    </div>
+    <div class="feat">
+      <div class="fcard reveal"><div class="fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h3>Dagleg skráning</h3><p>Þrif, kæli- og frystihiti, hitameðferð og uppþvottavél — hakað af á síma á sekúndum.</p></div>
+      <div class="fcard reveal"><div class="fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg></div><h3>Vörumóttaka &amp; rekjanleiki</h3><p>Birgjar, reikningar, lotunúmer og afhendingar — full rekjanleiki frá móttöku til disks.</p></div>
+      <div class="fcard reveal"><div class="fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6h6"/><path d="M4 2h10l6 6v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M9 13h6M9 17h4"/></svg></div><h3>Sjálfvirkar skýrslur</h3><p>PDF og Excel fyrir heilbrigðiseftirlitið með einum smelli. Ekkert handrit, engin gleymd blöð.</p></div>
+      <div class="fcard reveal"><div class="fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></div><h3>Frávik &amp; atvik</h3><p>Skráð, rakin og leyst — með aðgerð og eftirfylgni. Ekkert dettur milli skips og bryggju.</p></div>
+      <div class="fcard reveal"><div class="fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><h3>Gæðahandbók</h3><p>Þjálfun, heilsufarsyfirlýsingar, vatnssýni, kælimiðlar og uppskriftir — allt á einum stað.</p></div>
+      <div class="fcard reveal"><div class="fic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></div><h3>Fjöltyngi &amp; eigin ásýnd</h3><p>Íslenska, enska og pólska. Ykkar lógó og eigið undirlén: <b style="color:var(--forest);font-family:var(--fm)">ykkar.kaicomply.app</b></p></div>
+    </div>
+  </section>
+
+  <!-- AI band -->
+  <section class="blk" style="padding-top:0">
+    <div class="aiband reveal">
+      <div class="txt">
+        <span class="eyebrow">Gervigreind</span>
+        <h2>Skannaðu reikninginn — restin gerist sjálf.</h2>
+        <p>Taktu mynd af reikningi frá birgjanum. KAIcomply les birgja, reikningsnúmer, dagsetningu og lotunúmer og fyllir skráninguna út — þú yfirfærir og staðfestir.</p>
+        <ol class="ai-steps">
+          <li><span class="num">1</span><span>Taktu mynd eða veldu PDF af reikningi</span></li>
+          <li><span class="num">2</span><span>Gervigreind les línur, lotunúmer og dagsetningar</span></li>
+          <li><span class="num">3</span><span>Þú staðfestir — móttaka og rekjanleiki skráð</span></li>
+        </ol>
+      </div>
+      <div class="vis">
+        <div class="grain"></div>
+        <div class="scanrow"><span class="k">Birgi</span><span class="val">Innnes ehf</span></div>
+        <div class="scanrow"><span class="k">Reikningur</span><span class="val">100245</span></div>
+        <div class="scanrow"><span class="k">Kjúklingabringur</span><span class="val">12 kg</span></div>
+        <div class="scanrow"><span class="k">Lotunúmer</span><span class="val">L240729</span></div>
+        <div class="scanrow"><span class="k">Síðasti neysludagur</span><span class="val">05.08.26</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- how -->
+  <section class="blk" style="padding-top:0">
+    <div class="sec-head reveal"><span class="eyebrow">Einfalt í notkun</span><h2>Komin í loftið samdægurs.</h2></div>
+    <div class="steps">
+      <div class="step reveal"><div class="sn">01</div><h3>Við setjum upp</h3><p>Þitt fyrirtæki, þínir starfsmenn, þínar einingar og lógó — tilbúið á innan við degi.</p></div>
+      <div class="step reveal"><div class="sn">02</div><h3>Starfsfólk skráir</h3><p>Boðskóði, innskráning á síma, og skráningar dagsins hakast af á sekúndum.</p></div>
+      <div class="step reveal"><div class="sn">03</div><h3>Þú ert tilbúin(n)</h3><p>Skýrslur, rekjanleiki og saga alltaf við höndina þegar eftirlitið kemur.</p></div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="blk" id="verd">
+    <div class="sec-head reveal"><span class="eyebrow">Verð</span><h2>Eitt fast verð á mánuði. Engin uppsetningargjöld.</h2><p>Veldu þrep eftir stærð staðarins. Öll þrep innihalda allar einingar — munurinn er notendafjöldi og þjónusta.</p></div>
+    <div class="price">
+      <div class="tier reveal">
+        <div class="tn">Lítið</div>
+        <div class="amt">15.990<span> kr/mán</span></div>
+        <div class="who">Fyrir litla staði og kaffihús</div>
+        <ul>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Allar grunneiningar</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Allt að 5 notendur</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Sjálfvirkar skýrslur</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Tölvupóstsþjónusta</li>
+        </ul>
+        <a href="#hafa-samband" class="btn btn-ghost">Velja Lítið</a>
+      </div>
+      <div class="tier pop reveal">
+        <span class="tag">Vinsælast</span>
+        <div class="tn">Miðlungs</div>
+        <div class="amt">22.990<span> kr/mán</span></div>
+        <div class="who">Fyrir veitingastaði í fullum rekstri</div>
+        <ul>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Allt í Lítið, og —</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Allt að 20 notendur</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Rekjanleiki með lotunúmerum</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Gervigreindar-reikningsskönnun</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Eigið undirlén og lógó</li>
+        </ul>
+        <a href="#hafa-samband" class="btn btn-primary">Velja Miðlungs</a>
+      </div>
+      <div class="tier reveal">
+        <div class="tn">Stórt</div>
+        <div class="amt">49.990<span> kr/mán</span></div>
+        <div class="who">Fyrir keðjur og stærri rekstur</div>
+        <ul>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Allt í Miðlungs, og —</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Ótakmarkaður notendafjöldi</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Forgangsþjónusta</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Aðstoð við uppsetningu</li>
+        </ul>
+        <a href="#hafa-samband" class="btn btn-ghost">Velja Stórt</a>
+      </div>
+    </div>
+    <p class="price-note">Verð án vsk. · Uppsögn hvenær sem er · Vantar þig sérlausn fyrir margar starfsstöðvar? Hafðu samband.</p>
+  </section>
+
+  <!-- FOUNDER -->
+  <section class="blk" id="saga" style="padding-top:0">
+    <div class="founder reveal">
+      <div class="badge">Frá<br>eldhúsinu</div>
+      <div>
+        <span class="eyebrow">Sagan</span>
+        <div class="q">„Við bjuggum þetta til af því að ekkert kerfi passaði fyrir alvöru eldhús. Nú notum við það á hverjum degi — og deilum því með öðrum."</div>
+        <div class="by">KAIcomply óx úr innra eftirliti Flatbökunnar / Braggapizza. Byggt af fólki sem stendur vaktina, fyrir fólk sem stendur vaktina.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="blk" id="hafa-samband" style="padding-top:0">
+    <div class="contact reveal">
+      <div class="grain"></div>
+      <div class="contact-grid">
+        <div>
+          <span class="eyebrow">Fá kynningu</span>
+          <h2>Sjáðu KAIcomply í þínu eldhúsi.</h2>
+          <p class="cp">Skildu eftir upplýsingar og við höfum samband með stutta kynningu — eða setjum staðinn þinn upp til reynslu.</p>
+          <ul>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Engin skuldbinding</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Uppsetning innan dags</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Íslensk þjónusta</li>
+          </ul>
+        </div>
+        <div class="formcard">
+          <form id="leadform" novalidate>
+            <div class="frow two">
+              <div class="field"><label for="l-co">Fyrirtæki</label><input class="ctrl" id="l-co" name="company" placeholder="Nafn staðarins"></div>
+              <div class="field"><label for="l-name">Nafn þitt</label><input class="ctrl" id="l-name" name="name" placeholder="Fullt nafn"></div>
+            </div>
+            <div class="frow two">
+              <div class="field"><label for="l-email">Netfang *</label><input class="ctrl" id="l-email" name="email" type="email" placeholder="nafn@fyrirtaeki.is" required></div>
+              <div class="field"><label for="l-phone">Sími</label><input class="ctrl" id="l-phone" name="phone" type="tel" placeholder="6-stafa"></div>
+            </div>
+            <div class="field"><label for="l-staff">Fjöldi starfsmanna</label>
+              <div class="selwrap">
+                <select class="ctrl" id="l-staff" name="staff"><option value="">Veldu…</option><option>1–5</option><option>6–20</option><option>21–50</option><option>50+</option></select>
+                <span class="cv"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+              </div>
+            </div>
+            <div class="field"><label for="l-msg">Skilaboð</label><textarea class="ctrl" id="l-msg" name="message" placeholder="Segðu okkur frá staðnum þínum (valfrjálst)"></textarea></div>
+            <button class="btn btn-primary" id="l-submit" type="submit">Senda fyrirspurn</button>
+            <div class="fmsg" id="l-msgout"></div>
+          </form>
+          <div class="formdone" id="l-done">
+            <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <h3>Takk fyrir!</h3>
+            <p>Við höfum samband við þig fljótlega.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-in">
+      <span class="brand"><span class="mk" style="width:26px;height:26px;border-radius:7px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="wm">kai<b>comply</b></span></span>
+      <span style="margin-left:auto">© 2026 KAIcomply · Innra eftirlit fyrir íslensk matvælafyrirtæki</span>
+    </div>
+  </footer>
 </div>
 
-<section id="virkni" class="wrap reveal">
-  <div class="section-label">Hvernig það virkar</div>
-  <h2 class="section-title">Þrjú skref frá pappír í fulla yfirsýn</h2>
-  <p class="section-sub">Ekkert flókið innleiðingarferli. Starfsfólk er byrjað að skrá innan mínútna.</p>
-  <div class="steps">
-    <div class="step">
-      <div class="step-num">1</div>
-      <h3>Starfsfólk skráir sig inn</h3>
-      <p>Hver starfsmaður fær sinn eigin aðgang á símanum eða spjaldtölvunni sem þegar hangir á vegg eldhússins.</p>
-    </div>
-    <div class="step">
-      <div class="step-num">2</div>
-      <h3>Verkin skrást sjálfkrafa</h3>
-      <p>Þrif, hitastig, vörumóttaka — allt skráð jafnóðum, með tímastimpli og nafni þess sem gerði það.</p>
-    </div>
-    <div class="step">
-      <div class="step-num">3</div>
-      <h3>Skýrslan er alltaf tilbúin</h3>
-      <p>Þegar heilbrigðiseftirlitið mætir, eða þú vilt bara vita stöðuna, er ein skýrsla — ekki leit í möppu — svarið.</p>
-    </div>
-  </div>
-</section>
-
-<section id="eiginleikar" class="wrap reveal">
-  <div class="section-label">Eiginleikar</div>
-  <h2 class="section-title">Allt innra eftirlitið, ekkert gleymt</h2>
-  <p class="section-sub">KAI er byggt í kringum daglegan raunveruleika eldhússins — ekki utan um það sem regluverkið segir að þú þurfir að skrifa niður.</p>
-  <div class="features-grid">
-    <div class="feature-lead">
-      <div>
-        <h3>Kæli- og hitaeftirlit sem varar þig við</h3>
-        <p>Hitastig kæla, frysta og uppþvottavéla skráð daglega. Ef eitthvað fer út fyrir mörk sést það samstundis — ekki fyrst þegar varan er ónýt.</p>
-      </div>
-      <div class="mini-stat">
-        <div class="big">6 flokkar</div>
-        <div class="lbl">eftirlits sem áður þurfti sér pappírsblað fyrir hvern</div>
-      </div>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
-      <h3>Þrif og gátlistar</h3>
-      <p>Dagleg, vikuleg og mánaðarleg verk, kláruð með einum smelli. Engin tafla á vegg sem gleymist að merkja.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
-      <h3>Gæðahandbók</h3>
-      <p>Þjálfunarskrár, heilsufarsyfirlýsingar, meindýraeftirlit og vatnssýni — allt rafrænt og leitanlegt.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M9 15h6"/><path d="M9 11h6"/></svg></div>
-      <h3>Skýrsla á sekúndum</h3>
-      <p>PDF eða Excel, tilbúin fyrir eftirlit eða eigin endurskoðun, fyrir hvaða mánuð sem er.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/></svg></div>
-      <h3>Gögnin þín, og bara þín</h3>
-      <p>Hvert fyrirtæki er algjörlega aðskilið á gagnagrunnsstigi. Enginn annar viðskiptavinur kemst nokkurn tímann í þín gögn.</p>
-    </div>
-  </div>
-</section>
-
-<section class="wrap reveal">
-  <div class="founder-box">
-    <div class="founder-mark">“</div>
-    <div>
-      <p>KAI byrjaði ekki sem hugmynd á blaði — það byrjaði sem lausn á okkar eigin vandamáli í eldhúsinu hjá Flatböku. Við vorum þreytt á plöggum, glötuðum miðum, og því að vita aldrei með vissu hvort allt væri í lagi fyrr en einhver spurði. Núna keyrir KAI eftirlitið okkar á hverjum einasta degi — og við ákváðum að önnur eldhús ættu ekki að þurfa finna upp sama hjólið.</p>
-      <div class="founder-sig">— Teymið á bak við KAI, upphaflega byggt fyrir Flatböku</div>
-    </div>
-  </div>
-</section>
-
-<section id="verd" class="wrap reveal">
-  <div class="section-label">Verð</div>
-  <h2 class="section-title">Áskrift sem stækkar með þér</h2>
-  <p class="section-sub">Verð miðast við fjölda starfsmanna. Ekkert uppsetningargjald, engin binding.</p>
-  <div class="pricing-grid">
-    <div class="price-card">
-      <div class="price-tier">Lítið eldhús</div>
-      <div class="price-amount">15.990 kr<span> /mán</span></div>
-      <div class="price-range">Allt að 10 starfsmenn</div>
-      <ul class="price-features">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Öll grunneiginleikar KAI</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Ótakmarkaðir notendur</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Mánaðarlegar skýrslur</li>
-      </ul>
-      <a class="price-cta" href="#samband">Fá tilboð</a>
-    </div>
-    <div class="price-card featured">
-      <div class="price-badge">Vinsælast</div>
-      <div class="price-tier">Miðlungs eldhús</div>
-      <div class="price-amount">22.990 kr<span> /mán</span></div>
-      <div class="price-range">11–30 starfsmenn</div>
-      <ul class="price-features">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Allt í Litlu eldhúsi</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Forgangsþjónusta</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Sérsniðin ásýnd (lógó/nafn)</li>
-      </ul>
-      <a class="price-cta" href="#samband">Fá tilboð</a>
-    </div>
-    <div class="price-card">
-      <div class="price-tier">Stórt eldhús</div>
-      <div class="price-amount">49.990 kr<span> /mán</span></div>
-      <div class="price-range">30+ starfsmenn</div>
-      <ul class="price-features">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Allt í Miðlungs eldhúsi</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Margar starfsstöðvar</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Sérsniðin uppsetning</li>
-      </ul>
-      <a class="price-cta" href="#samband">Fá tilboð</a>
-    </div>
-  </div>
-  <p class="price-note">Þarft þú eitthvað annað eða óvissa um hvaða þrep hentar? <a href="#samband" style="color:var(--verdigris-dark);font-weight:600;">Sendu okkur línu</a> — við finnum réttu leiðina saman.</p>
-</section>
-
-<section id="samband" class="wrap reveal">
-  <div class="contact-box">
-    <div>
-      <h2>Til í að sleppa pappírnum?</h2>
-      <p>Sendu okkur línu — við sýnum þér kerfið, svörum spurningum, og komum fyrirtækinu þínu í loftið á KAI.</p>
-    </div>
-    <form class="contact-form" id="lead-form">
-      <div class="field"><label for="lead-company">Fyrirtæki</label><input type="text" id="lead-company" required></div>
-      <div class="field"><label for="lead-name">Nafn</label><input type="text" id="lead-name" required></div>
-      <div class="field"><label for="lead-email">Netfang</label><input type="email" id="lead-email" required></div>
-      <div class="field"><label for="lead-staff">Fjöldi starfsmanna (u.þ.b.)</label><input type="text" id="lead-staff"></div>
-      <div class="field"><label for="lead-message">Skilaboð (valfrjálst)</label><textarea id="lead-message"></textarea></div>
-      <button type="submit" id="lead-submit">Senda fyrirspurn</button>
-      <div id="contact-success">Takk fyrir! Við höfum samband fljótlega.</div>
-    </form>
-  </div>
-</section>
-
-<footer class="wrap">
-  <div>© <span id="footer-year"></span> KAI</div>
-  <div>Innra eftirlitskerfi fyrir fagleg eldhús á Íslandi</div>
-</footer>
-
 <script>
-  document.getElementById("footer-year").textContent = new Date().getFullYear();
-  document.getElementById("docket-date").textContent = new Date().toLocaleDateString("is-IS", { day: "numeric", month: "numeric", year: "numeric" });
+  (function(){
+    var root=document.documentElement,btn=document.getElementById("tt");
+    function cur(){return root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}
+    function set(t){root.setAttribute("data-theme",t);}
+    set(cur());
+    btn.addEventListener("click",function(){set(cur()==="dark"?"light":"dark");});
 
-  var observer = new IntersectionObserver(function(entries) {
-    entries.forEach(function(entry) {
-      if (entry.isIntersecting) { entry.target.classList.add("in"); observer.unobserve(entry.target); }
+    var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var revs=document.querySelectorAll(".reveal");
+    if(reduce){revs.forEach(function(el){el.classList.add("in");});}
+    else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{threshold:.12,rootMargin:"0px 0px -8% 0px"});revs.forEach(function(el){io.observe(el);});}
+
+    // Lead form -> Supabase leads table
+    var SB_URL="https://fhbnmeklbmxjbceawlpz.supabase.co";
+    var SB_KEY="sb_publishable_gbhJCUzaMls4qrE9IXAIFg_MSJnnVId";
+    var form=document.getElementById("leadform"), out=document.getElementById("l-msgout"),
+        done=document.getElementById("l-done"), submit=document.getElementById("l-submit");
+    form.addEventListener("submit",async function(e){
+      e.preventDefault();
+      out.className="fmsg"; out.textContent="";
+      var email=document.getElementById("l-email").value.trim();
+      if(!email||email.indexOf("@")<0){ out.className="fmsg err"; out.textContent="Sláðu inn gilt netfang."; return; }
+      submit.disabled=true; submit.textContent="Sendi…";
+      var body={
+        company_name:document.getElementById("l-co").value.trim()||null,
+        contact_name:document.getElementById("l-name").value.trim()||null,
+        email:email,
+        phone:document.getElementById("l-phone").value.trim()||null,
+        staff_count:document.getElementById("l-staff").value||null,
+        message:document.getElementById("l-msg").value.trim()||null
+      };
+      try{
+        var res=await fetch(SB_URL+"/rest/v1/leads",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(body)});
+        if(!res.ok) throw new Error(res.status);
+        form.style.display="none"; done.style.display="block";
+      }catch(err){
+        submit.disabled=false; submit.textContent="Senda fyrirspurn";
+        out.className="fmsg err"; out.textContent="Eitthvað fór úrskeiðis — reyndu aftur eða sendu okkur póst.";
+      }
     });
-  }, { threshold: 0.12 });
-  document.querySelectorAll(".reveal").forEach(function(el) { observer.observe(el); });
-
-  var SUPABASE_URL = "https://fhbnmeklbmxjbceawlpz.supabase.co";
-  var SUPABASE_ANON_KEY = "sb_publishable_gbhJCUzaMls4qrE9IXAIFg_MSJnnVId";
-
-  document.getElementById("lead-form").addEventListener("submit", async function(e) {
-    e.preventDefault();
-    var btn = document.getElementById("lead-submit");
-    btn.disabled = true;
-    btn.textContent = "Sendi…";
-    try {
-      var res = await fetch(SUPABASE_URL + "/rest/v1/leads", {
-        method: "POST",
-        headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          company_name: document.getElementById("lead-company").value,
-          contact_name: document.getElementById("lead-name").value,
-          email: document.getElementById("lead-email").value,
-          staff_count: document.getElementById("lead-staff").value,
-          message: document.getElementById("lead-message").value
-        })
-      });
-      if (!res.ok) throw new Error("Villa");
-      document.getElementById("lead-form").reset();
-      document.getElementById("contact-success").style.display = "block";
-      btn.textContent = "Senda fyrirspurn";
-    } catch (err) {
-      btn.textContent = "Villa — reyndu aftur";
-    } finally {
-      btn.disabled = false;
-    }
-  });
+  })();
 </script>
+
 </body>
 </html>
