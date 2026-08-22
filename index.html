@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="is">
+<html lang="is" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -40,7 +40,6 @@
     --shadow-lift:0 2px 6px rgba(0,0,0,.4),0 24px 48px -20px rgba(0,0,0,.8);
   }}
   :root[data-theme="light"]{ --ground:#E9EEEB;--ground-2:#E1E8E4;--surface:#FFFFFF;--surface-sunk:#F3F6F4;--ink:#0E1D18;--ink-soft:#495a53;--ink-faint:#7d8a83;--line:#D6DED9;--line-strong:#C2CCC6;--forest:#0E5E49;--forest-deep:#0A4536;--forest-bright:#157a5e;--forest-tint:#DDEAE4;--ok:#2f8f56;--ok-tint:#DCEEE1;--warn:#b0791c;--warn-tint:#F5E9D3;--bad:#b03a3a;--bad-tint:#F5DEDE;--data:#143b30;--shadow:0 1px 2px rgba(14,29,24,.04),0 8px 24px -14px rgba(14,29,24,.28);--shadow-lift:0 2px 4px rgba(14,29,24,.06),0 20px 44px -20px rgba(14,29,24,.42); }
-  :root[data-theme="dark"]{ --ground:#0A1310;--ground-2:#0d1814;--surface:#11201A;--surface-sunk:#0d1814;--ink:#E7EEEA;--ink-soft:#9fb1a9;--ink-faint:#6f827a;--line:#21332B;--line-strong:#2c4137;--forest:#33b48c;--forest-deep:#7fd9bb;--forest-bright:#43c99d;--forest-tint:#123028;--ok:#4fb772;--ok-tint:#142e21;--warn:#d69a3e;--warn-tint:#33260f;--bad:#e07070;--bad-tint:#37201f;--data:#bfe6d7;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -16px rgba(0,0,0,.7);--shadow-lift:0 2px 6px rgba(0,0,0,.4),0 24px 48px -20px rgba(0,0,0,.8); }
 
   *{box-sizing:border-box}
   body{ margin:0; background:radial-gradient(130% 55% at 100% -5%,var(--ground-2),transparent 55%),var(--ground); color:var(--ink); font-family:var(--fb); line-height:1.55; -webkit-font-smoothing:antialiased; }
@@ -111,6 +110,8 @@
   /* logos / trust */
   .trust{margin-top:40px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:var(--ink-faint);font-size:13.5px;text-align:center}
   .trust b{color:var(--ink-soft)}
+  .trust-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .trust-chips span{font-size:12.5px;font-weight:600;color:var(--forest-deep);background:var(--forest-tint);border:1px solid var(--line);padding:6px 13px;border-radius:999px}
 
   /* section */
   section.blk{padding:66px 0}
@@ -219,11 +220,11 @@
       <span class="wm">kai<b>comply</b></span>
     </a>
     <div class="nav-links">
-      <a href="#eiginleikar" class="hide-sm">Eiginleikar</a>
+      <a href="#eiginleikar" class="hide-sm">Virkni</a>
       <a href="#verd" class="hide-sm">Verð</a>
       <a href="#saga" class="hide-sm">Sagan</a>
-      <button class="tt" id="tt" type="button" aria-label="Skipta um þema"><svg id="tti" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
-      <a href="#hafa-samband" class="btn btn-primary btn-sm">Fá kynningu</a>
+      <a href="https://kaicomply.app" class="hide-sm">Innskráning</a>
+      <a href="#hafa-samband" class="btn btn-primary btn-sm">Bóka kynningu</a>
     </div>
   </div>
 </nav>
@@ -235,12 +236,12 @@
   <header class="hero">
     <div class="hero-grid">
       <div>
-        <span class="eyebrow">Stafrænt innra eftirlit</span>
+        <span class="eyebrow">Rekstur &amp; innra eftirlit fyrir eldhús</span>
         <h1>Matvælaeftirlit sem klárast á vaktinni.</h1>
-        <p class="sub">KAIcomply heldur utan um þrif, hitastig, vörumóttöku og allt daglegt innra eftirlit — á símanum, með sjálfvirkum skýrslum og gervigreind sem les reikningana fyrir þig.</p>
+        <p class="sub">Starfsfólkið sér hvað þarf að gera. KAI heldur utan um skráningarnar. Þú hefur yfirsýn þegar þú þarft á henni að halda.</p>
         <div class="cta">
-          <a href="#hafa-samband" class="btn btn-primary">Fá kynningu</a>
-          <a href="#eiginleikar" class="btn btn-ghost">Sjá eiginleika</a>
+          <a href="#hafa-samband" class="btn btn-primary">Bóka kynningu</a>
+          <a href="#eiginleikar" class="btn btn-ghost">Sjá hvernig KAI virkar</a>
         </div>
         <div class="assure"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Byggt í alvöru eldhúsi — ekki á skrifborði</div>
       </div>
@@ -268,6 +269,7 @@
   </header>
 
   <div class="trust reveal">Þróað fyrir og notað daglega hjá <b>Flatbökunni / Braggapizza</b> — nú í boði fyrir öll íslensk matvælafyrirtæki.</div>
+  <div class="trust-chips reveal"><span>Notað á hverjum degi</span><span>Hannað fyrir íslenskan veitingarekstur</span><span>Gögn og saga á einum stað</span></div>
 
   <!-- FEATURES -->
   <section class="blk" id="eiginleikar">
@@ -433,12 +435,6 @@
 
 <script>
   (function(){
-    var root=document.documentElement,btn=document.getElementById("tt");
-    function cur(){return root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}
-    function set(t){root.setAttribute("data-theme",t);}
-    set(cur());
-    btn.addEventListener("click",function(){set(cur()==="dark"?"light":"dark");});
-
     var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
     var revs=document.querySelectorAll(".reveal");
     if(reduce){revs.forEach(function(el){el.classList.add("in");});}
