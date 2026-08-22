@@ -112,6 +112,19 @@
   .trust b{color:var(--ink-soft)}
   .trust-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:16px}
   .trust-chips span{font-size:12.5px;font-weight:600;color:var(--forest-deep);background:var(--forest-tint);border:1px solid var(--line);padding:6px 13px;border-radius:999px}
+  .wf{display:grid;gap:28px;align-items:center;margin-top:46px}
+  @media(min-width:860px){.wf{grid-template-columns:1fr 1fr;gap:52px}.wf-rev .wf-text{order:2}.wf-rev .wf-visual{order:1}}
+  .wf-text h3{font-family:var(--fd);font-size:clamp(21px,2.7vw,27px);letter-spacing:-.02em;line-height:1.16;margin:0 0 12px;color:var(--ink)}
+  .wf-text p{color:var(--ink-soft);font-size:15.5px;line-height:1.62;margin:0}
+  .wf-link{display:inline-block;margin-top:16px;color:var(--forest);font-weight:700;font-size:14.5px;text-decoration:none}
+  .wf-link:hover{color:var(--forest-deep)}
+  .wf-input-row{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;background:var(--surface-sunk);border-radius:10px}
+  .wf-input-row .t{font-size:13.5px;color:var(--ink-soft);font-weight:600}
+  .wf-temp{margin-left:auto;font-family:var(--fm);font-weight:700;font-size:15px;color:var(--ink)}
+  .wf-skra{background:var(--forest);color:#fff;border:none;border-radius:9px;height:34px;padding:0 15px;font-weight:700;font-size:13.5px;font-family:var(--fd);display:inline-flex;align-items:center;gap:6px}
+  .wf-cam{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:22px;border:1.5px dashed var(--line-strong);border-radius:13px;color:var(--ink-soft);font-weight:600;font-size:13.5px;text-align:center}
+  .wf-cam svg{width:26px;height:26px;color:var(--forest-bright)}
+  .wf-rcpt-head{margin:13px 0 3px;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-faint)}
 
   /* section */
   section.blk{padding:66px 0}
@@ -220,7 +233,7 @@
       <span class="wm">kai<b>comply</b></span>
     </a>
     <div class="nav-links">
-      <a href="#eiginleikar" class="hide-sm">Virkni</a>
+      <a href="#virkni" class="hide-sm">Virkni</a>
       <a href="#verd" class="hide-sm">Verð</a>
       <a href="#saga" class="hide-sm">Sagan</a>
       <a href="https://kaicomply.app" class="hide-sm">Innskráning</a>
@@ -241,7 +254,7 @@
         <p class="sub">Starfsfólkið sér hvað þarf að gera. KAI heldur utan um skráningarnar. Þú hefur yfirsýn þegar þú þarft á henni að halda.</p>
         <div class="cta">
           <a href="#hafa-samband" class="btn btn-primary">Bóka kynningu</a>
-          <a href="#eiginleikar" class="btn btn-ghost">Sjá hvernig KAI virkar</a>
+          <a href="#virkni" class="btn btn-ghost">Sjá hvernig KAI virkar</a>
         </div>
         <div class="assure"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Byggt í alvöru eldhúsi — ekki á skrifborði</div>
       </div>
@@ -270,6 +283,77 @@
 
   <div class="trust reveal">Þróað fyrir og notað daglega hjá <b>Flatbökunni / Braggapizza</b> — nú í boði fyrir öll íslensk matvælafyrirtæki.</div>
   <div class="trust-chips reveal"><span>Notað á hverjum degi</span><span>Hannað fyrir íslenskan veitingarekstur</span><span>Gögn og saga á einum stað</span></div>
+
+  <!-- PRODUCT IN ACTION (skref 2) -->
+  <section class="blk" id="virkni">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Vara í verki</span>
+      <h2>Svona lítur vaktin út með KAI.</h2>
+      <p>Þrjú vinnuflæði sem starfsfólkið notar á hverjum degi — hönnuð til að taka sekúndur, ekki mínútur.</p>
+    </div>
+
+    <div class="wf reveal">
+      <div class="wf-text">
+        <h3>Starfsfólkið veit hvað þarf að gera.</h3>
+        <p>Verkefni dagsins eru á einum stað. Starfsmaður sér hvað er búið, hvað er eftir og hvað þarf athygli — án þess að spyrja neinn.</p>
+        <a href="#hafa-samband" class="wf-link">Sjá daginn í KAI &rarr;</a>
+      </div>
+      <div class="wf-visual reveal">
+        <div class="preview">
+          <div class="pv-top"><span class="pv-badge">B</span><span class="pv-name">Í dag · Braggapizza</span><span class="pv-when">14:20</span></div>
+          <div class="pv-body">
+            <div class="heropanel">
+              <div class="grain"></div>
+              <div class="hp-top"><span class="hp-eyebrow">Staða dagsins</span><span class="hp-chip"><span class="dot"></span>1 þarfnast athygli</span></div>
+              <div class="hp-num">8<span style="font-size:.5em;opacity:.75">/11 lokið</span></div>
+            </div>
+            <div class="pv-row w"><span class="t">Kælir bar · utan marka</span><span class="v">6,1°C</span></div>
+            <div class="pv-row"><span class="t">Dagleg þrif</span><span class="v">8/13</span></div>
+            <div class="pv-row"><span class="t">Vörumóttaka</span><span class="v">2 í dag</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wf wf-rev reveal">
+      <div class="wf-text">
+        <h3>Skráning tekur sekúndur.</h3>
+        <p>Hitastig, hitameðferð og aðrar mælingar eru skráðar þar sem vinnan fer fram — með tíma, starfsmanni og sögu sem geymist sjálfkrafa.</p>
+      </div>
+      <div class="wf-visual reveal">
+        <div class="preview">
+          <div class="pv-top"><span class="pv-badge">K</span><span class="pv-name">Kæliborð 1</span><span class="pv-when">Mörk 0–4°C</span></div>
+          <div class="pv-body">
+            <div class="heropanel">
+              <div class="grain"></div>
+              <div class="hp-top"><span class="hp-eyebrow">Kæliborð 1 · vika</span><span class="hp-chip"><span class="dot"></span>Innan marka</span></div>
+              <svg class="spark" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><line class="bd" x1="0" y1="12" x2="300" y2="12"/><line class="bd" x1="0" y1="50" x2="300" y2="50"/><polygon class="a" points="10,60 10,34 46,28 82,36 118,30 154,38 190,29 226,35 262,31 292,27 292,60"/><polyline class="l" points="10,34 46,28 82,36 118,30 154,38 190,29 226,35 262,31 292,27"/><circle class="pl" cx="292" cy="27" r="4"/><circle class="en" cx="292" cy="27" r="3.3"/></svg>
+              <div class="hp-num">3,0<span style="font-size:.5em;opacity:.7">°C</span></div>
+            </div>
+            <div class="wf-input-row"><span class="t">Ný skráning</span><span class="wf-temp">3,0°C</span><button class="wf-skra" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Skrá</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wf reveal">
+      <div class="wf-text">
+        <h3>Taktu mynd. KAI sér um restina.</h3>
+        <p>Taktu mynd af reikningi við vörumóttöku. KAI hjálpar við að lesa birgja, reikningsnúmer og lotunúmer — og varðveitir gögnin með móttökunni.</p>
+      </div>
+      <div class="wf-visual reveal">
+        <div class="preview">
+          <div class="pv-top"><span class="pv-badge">V</span><span class="pv-name">Vörumóttaka</span><span class="pv-when">í dag · 2</span></div>
+          <div class="pv-body">
+            <div class="wf-cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L8 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-4l-1.5-2Z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Taktu mynd af reikningi</span></div>
+            <div class="wf-rcpt-head">Lesið af reikningi</div>
+            <div class="pv-row"><span class="t">Innnes ehf · reikn. 100245</span><span class="v">07.08.26</span></div>
+            <div class="pv-row"><span class="t">Kjúklingabringur · 12 kg</span><span class="v">L240729</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- FEATURES -->
   <section class="blk" id="eiginleikar">
